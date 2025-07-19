@@ -24,7 +24,7 @@ class _QuranState extends State<Quran> {
 
   final ScrollController _controller = ScrollController();
   @override
-  void initState() {
+  initState() {
     readJson();
 
     super.initState();
@@ -52,7 +52,10 @@ class _QuranState extends State<Quran> {
           Transform.rotate(
             angle: isReverse ? pi : 2 * pi,
             child: IconButton(
-                icon: const Icon(Icons.sort),
+                icon: const Icon(
+                  Icons.sort,
+                  color: Colors.white,
+                ),
                 onPressed: () {
                   setState(() {
                     isReverse = !isReverse;
@@ -64,7 +67,10 @@ class _QuranState extends State<Quran> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: const Icon(Icons.close)),
+              icon: const Icon(
+                Icons.close,
+                color: Colors.white,
+              )),
         ],
       ),
       body: Container(
@@ -93,15 +99,21 @@ class _QuranState extends State<Quran> {
                   color: const Color.fromARGB(154, 8, 96, 106),
                   borderRadius: BorderRadius.circular(15)),
               child: ListTile(
-                subtitle: Text(
-                  "  الصفحة ${chapters[index].pageNo[0]}  -  اّياتها  ${chapters[index].versesCount}  -  ${chapters[index].revelationPlace}",
-                  style: const TextStyle(color: Colors.white),
+                subtitle: Container(
+                  margin: EdgeInsets.only(top: 10),
+                  child: Text(
+                    "  الصفحة ${chapters[index].pageNo[0]}  -  اّياتها  ${chapters[index].versesCount}  -  ${chapters[index].revelationPlace}",
+                    style: const TextStyle(color: Colors.white),
+                  ),
                 ),
-                title: Text(
-                  chapters[index].arabicName,
-                  style: GoogleFonts.amiri(
-                    fontSize: 18,
-                    color: Colors.white,
+                title: Container(
+                  margin: EdgeInsets.only(top: 10),
+                  child: Text(
+                    chapters[index].arabicName,
+                    style: GoogleFonts.amiri(
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
                 leading: CircleAvatar(
@@ -112,16 +124,21 @@ class _QuranState extends State<Quran> {
                   ),
                 ),
                 onTap: () {
+                  setState(() {
+                    JumpToAyah.inti();
+                  });
                   Navigator.push(
                     context,
                     MaterialPageRoute<void>(
                       builder: (BuildContext context) => SurahPage(
-                        surah: chapters[index],
-                        ayat: chapters,
-                        pages: chapters[index].pageNo[0],
-                      ),
+                          surah: chapters[index],
+                          ayat: chapters,
+                          pages: chapters[index].pageNo[0],
+                          check:
+                              surahList[index].id == JumpToAyah.currentIndex),
                     ),
                   );
+                  setState(() {});
                 },
               ),
             ),

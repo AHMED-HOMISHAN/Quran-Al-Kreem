@@ -76,13 +76,19 @@ class _AzkardetialsState extends State<Azkardetials> {
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
         automaticallyImplyLeading: false,
-        title: Text(title),
+        title: Text(
+          title,
+          style: const TextStyle(color: Colors.white),
+        ),
         actions: [
           IconButton(
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: const Icon(Icons.close))
+              icon: const Icon(
+                Icons.close,
+                color: Colors.white,
+              ))
         ],
       ),
       body: Container(child: chaptersList(azakarList)),
@@ -144,6 +150,9 @@ class _AzkardetialsState extends State<Azkardetials> {
                               const Divider(
                                 height: 1,
                                 color: Colors.black,
+                              ),
+                              SizedBox(
+                                height: 10,
                               ),
                               Text(
                                 textAlign: TextAlign.center,

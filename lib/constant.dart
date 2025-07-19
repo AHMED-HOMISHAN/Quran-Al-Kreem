@@ -11,9 +11,10 @@ const kTextLightColor = Color.fromARGB(209, 98, 220, 210);
 const kBlueColor = Color(0xFF40BAD5);
 const kBackBoxColor = Color(0xFFE7E9EB);
 Color colorWMode = Colors.white;
-Color colorBMode = Colors.black;
+ Color colorBMode = const Color.fromARGB(255, 31, 31, 33);
 Color colorSpMode = kPrimaryColor;
 Color colorBSpMode = const Color(0xfffbde1e5);
-Icon iconMOde = const Icon(Icons.light_mode_outlined);
-Icon iconMode = const Icon(Icons.dark_mode_outlined);
+Icon iconMOde = const Icon(Icons.light_mode_outlined, color: Colors.white);
+Icon iconNotificationOn =
+    const Icon(Icons.notifications_active_rounded, color: Colors.white);
 const kDefualtPadding = 15.0;

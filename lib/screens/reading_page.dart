@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +12,9 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:islamic/constant.dart';
 import 'package:islamic/models/surah.dart';
+import 'package:islamic/models/tafseer.dart';
 import 'package:islamic/screens/home.dart';
+import 'package:islamic/services/tafseer.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,33 +22,81 @@ class SurahPage extends StatefulWidget {
   final Surah surah;
   final List<Surah> ayat;
   final int pages;
+  final bool check;
 
   const SurahPage({
     super.key,
     required this.surah,
     required this.ayat,
     required this.pages,
+    required this.check,
   });
 
   @override
   State<SurahPage> createState() => _SurahPageState();
 }
 
+class JumpToAyah {
+  static final ScrollController _listScrollController = ScrollController();
+  static double position = 0.0;
+  static int currentIndex = 1;
+  static double currentPosition = 0.0;
+  static inti() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    currentIndex = prefs.getInt('index') ?? 1;
+    currentPosition = prefs.getDouble('currposition') ?? 0.0;
+  }
+
+  static Jumpping() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _listScrollController.animateTo(prefs.getDouble('currposition') ?? 0.0,
+        duration: const Duration(milliseconds: 2000), curve: Curves.ease);
+  }
+}
+
+int temp = 1;
+int tempindex = 1;
+
 class _SurahPageState extends State<SurahPage> {
   List<Surah> surahList = [];
   String name = "";
   String curr_name = "";
-  int temp = 1;
-  int tempindex = 1;
+
   @override
-  void initState() {
+  initState() {
     readJson();
+
+    JumpToAyah._listScrollController.addListener(() {
+      JumpToAyah.position = JumpToAyah._listScrollController.position.pixels;
+    });
+
+    if (widget.check) {
+      setState(() {
+        JumpToAyah.Jumpping();
+      });
+    }
+
+    readTafeseerFromJson();
+
     super.initState();
+    setState(() {});
+  }
+
+  void readTafeseerFromJson() async {
+    final String response = await rootBundle.loadString('assets/tafseer.json');
+    final data = await json.decode(response);
+
+    for (var item in data["surahs"]) {
+      Tafeseer.TafseerList.add(Tafseer.fromMap(item));
+    }
+
+    setState(() {});
   }
 
   Future<void> readJson() async {
     final String response = await rootBundle.loadString('assets/surah.json');
     final data = await json.decode(response);
+
     for (var item in data["chapters"]) {
       surahList.add(Surah.fromMap(item));
     }
@@ -58,10 +107,12 @@ class _SurahPageState extends State<SurahPage> {
     }
     curr_name = surahList[widget.surah.id - 1].arabicName;
 
-    debugPrint(surahList.length.toString());
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    temp = (prefs.getInt('i') ?? 1);
-    tempindex = (prefs.getInt('index') ?? 1);
+    setState(() {
+      temp = (prefs.getInt('i') ?? 1);
+      tempindex = (prefs.getInt('index') ?? 1);
+    });
+
     setState(() {});
   }
 
@@ -76,8 +127,10 @@ class _SurahPageState extends State<SurahPage> {
         backgroundColor: colorWMode,
         appBar: null,
         body: SafeArea(
-          minimum: const EdgeInsets.all(10),
-          child: ListView(children: [
+          top: false,
+          minimum: const EdgeInsets.symmetric(horizontal: 10, ),
+          child:
+              ListView(controller: JumpToAyah._listScrollController, children: [
             Padding(
               padding: const EdgeInsets.all(5),
               child: header(),
@@ -94,36 +147,23 @@ class _SurahPageState extends State<SurahPage> {
                       recognizer: TapGestureRecognizer()
                         ..onTap = () async {
                           setState(() {});
-                          SharedPreferences prefs =
-                              await SharedPreferences.getInstance();
-                          await prefs.setInt('i', i);
-                          await prefs.setInt('index', index);
-                          prefs.setString(
-                              'Ksurah', widget.ayat[index - 1].arabicName);
+                          await Tafeseer.showModalSheet(
+                              context: context,
+                              surhaName: widget.ayat[index - 1].arabicName,
+                              surha: quran.getVerse(index, i,
+                                  verseEndSymbol: false),
+                              surhaNumber: index,
+                              surhaPosition: JumpToAyah.position,
+                              ayahaNumber: i,
+                              saving: true);
 
-                          setState(() {
-                            Ksurah = (prefs.getString('Ksurah') ??
-                                widget.ayat[index - 1].arabicName);
-                            temp = (prefs.getInt('i') ?? i);
-                            tempindex = (prefs.getInt('index') ?? index);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                shape: RoundedRectangleBorder(
-                                    side: const BorderSide(width: 1),
-                                    borderRadius: BorderRadius.circular(15)),
-                                backgroundColor:
-                                    const Color.fromARGB(226, 7, 75, 82),
-                                behavior: SnackBarBehavior.floating,
-                                content: const Text("تم حفظ الاية بنجاح"),
-                              ),
-                            );
-                          });
+                          setState(() {});
                         },
                       text:
                           ' ${quran.getVerse(index, i, verseEndSymbol: false)} ',
                       style: TextStyle(
-                        fontFamily: 'Kitab',
                         fontSize: 25,
+                        // fontFamily: 'UthmanTaha',
                         color: temp == i && tempindex == index
                             ? Colors.red
                             : colorBMode,
@@ -155,6 +195,8 @@ class _SurahPageState extends State<SurahPage> {
                 } else {
                   index = index;
                 }
+                JumpToAyah.inti();
+
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute<void>(
@@ -162,6 +204,7 @@ class _SurahPageState extends State<SurahPage> {
                       surah: surahList[index],
                       ayat: widget.ayat,
                       pages: surahList[index].pageNo[0],
+                      check: surahList[index].id == JumpToAyah.currentIndex,
                     ),
                   ),
                 );

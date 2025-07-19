@@ -1,7 +1,10 @@
+// ignore_for_file: file_names
+
 import 'package:flutter/material.dart';
 import 'package:islamic/constant.dart';
 import 'package:islamic/screens/azkardetials.dart';
 
+// ignore: camel_case_types
 class azkarList extends StatefulWidget {
   final int id;
   const azkarList({super.key, required this.id});
@@ -10,12 +13,18 @@ class azkarList extends StatefulWidget {
   State<azkarList> createState() => _azkarListState();
 }
 
+// ignore: camel_case_types
 class _azkarListState extends State<azkarList> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: widget.id == 1 ? const Text("أذكار") : const Text("أدعية"),
+        title: widget.id == 1
+            ? const Text(
+                "أذكار",
+                style: TextStyle(color: Colors.white),
+              )
+            : const Text("أدعية", style: TextStyle(color: Colors.white)),
         backgroundColor: kPrimaryColor,
         automaticallyImplyLeading: false,
         actions: [
@@ -23,7 +32,7 @@ class _azkarListState extends State<azkarList> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: const Icon(Icons.close))
+              icon: const Icon(Icons.close, color: Colors.white))
         ],
       ),
       backgroundColor: colorWMode,

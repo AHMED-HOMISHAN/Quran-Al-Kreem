@@ -1,5 +1,7 @@
 // ignore_for_file: file_names, use_build_context_synchronously, use_full_hex_values_for_flutter_colors, no_leading_underscores_for_local_identifiers
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:islamic/constant.dart';
@@ -16,12 +18,13 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
+    super.initState();
+
     setState(() {
       _check();
     });
     _navigatetohome();
 
-    super.initState();
   }
 
   _check() async {
@@ -31,19 +34,25 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (_isDark) {
       setState(() {
-        colorBMode = Colors.black;
+        colorBMode = const Color.fromARGB(255, 31, 31, 33);
         colorWMode = Colors.white;
         colorSpMode = kPrimaryColor;
         colorBSpMode = const Color(0xfffbde1e5);
-        iconMOde = const Icon(Icons.dark_mode_outlined);
+        iconMOde = const Icon(
+          Icons.dark_mode_outlined,
+          color: Colors.white,
+        );
       });
     } else {
       setState(() {
-        colorWMode = Colors.black;
+        colorWMode = const Color.fromARGB(255, 31, 31, 33);
         colorBMode = Colors.white;
         colorSpMode = const Color(0xfffbde1e5);
         colorBSpMode = colorWMode;
-        iconMOde = const Icon(Icons.light_mode_outlined);
+        iconMOde = const Icon(
+          Icons.light_mode_outlined,
+          color: Colors.white,
+        );
       });
     }
     setState(() {});
@@ -66,15 +75,15 @@ class _SplashScreenState extends State<SplashScreen> {
             const SizedBox(height: 20, width: 20),
             Text('By AHMED SAMEER',
                 style: TextStyle(
-                  color: colorSpMode,
+                  color: colorWMode,
                 )),
-            const SizedBox(
-              height: 20,
+             SizedBox(
+              height: MediaQuery.of(context).padding.bottom + 20,
             )
           ],
         ),
       ),
-      backgroundColor: colorBSpMode,
+      backgroundColor: kPrimaryColor,
     );
   }
 }

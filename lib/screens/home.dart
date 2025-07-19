@@ -14,6 +14,8 @@ import 'package:intl/intl.dart' as intl;
 import 'package:islamic/screens/azkarList.dart';
 import 'package:islamic/screens/quran.dart';
 import 'package:islamic/screens/reading_page.dart';
+import 'package:islamic/services/notifications_services.dart';
+import 'package:islamic/services/search.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,11 +43,27 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   _check() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool _isNotificationOn = (prefs.getBool('isNotificationOn') ?? true);
+
     setState(() {
       Kindex = (prefs.getInt('index') ?? Kindex);
       prefs.setString('Ksurah', surahList[Kindex - 1].arabicName);
       Ksurah = (prefs.getString('Ksurah') ?? surahList[Kindex - 1].arabicName);
+      if (_isNotificationOn) {
+        NotificationService.scheduleNotification();
+
+        Timer.periodic(const Duration(minutes: 30), (timer) {
+          NotificationService.scheduleNotification();
+
+          iconNotificationOn = const Icon(Icons.notifications_active_rounded,
+              color: Colors.white);
+        });
+      } else {
+        iconNotificationOn =
+            const Icon(Icons.notifications_off_rounded, color: Colors.white);
+      }
     });
+
     setState(() {});
   }
 
@@ -55,7 +73,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     for (var item in data["chapters"]) {
       surahList.add(Surah.fromMap(item));
     }
-    debugPrint(surahList.length.toString());
     _check();
 
     setState(() {});
@@ -67,6 +84,44 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       setState(() {});
     });
 
+    void toggleNotification() async {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      bool _isNotificationOn = (prefs.getBool('isNotificationOn') ?? true);
+
+      if (_isNotificationOn) {
+        await (prefs.setBool('isNotificationOn', false));
+        setState(() {
+          iconNotificationOn =
+              const Icon(Icons.notifications_off_rounded, color: Colors.white);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              "تم إيقاف إشعارات الأذكار",
+            ),
+            backgroundColor: Colors.redAccent,
+          ));
+        });
+      } else {
+        await (prefs.setBool('isNotificationOn', true));
+        setState(() {
+          iconNotificationOn = const Icon(Icons.notifications_active_rounded,
+              color: Colors.white);
+          // NotificationService.scheduleNotification();
+          // Timer.periodic(const Duration(seconds: 5), (timer) {
+          //   NotificationService.scheduleNotification();
+          // });
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              " تم تفعيل إشعارات الأذكار كل نصف ساعه",
+            ),
+            backgroundColor: Color.fromARGB(226, 7, 75, 82),
+          ));
+        });
+      }
+    }
+
     void toggleMode() async {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       bool _isDark = (prefs.getBool('isDark') ?? true);
@@ -74,20 +129,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       if (_isDark) {
         await (prefs.setBool('isDark', false));
         setState(() {
-          colorWMode = Colors.black;
+          colorWMode = const Color.fromARGB(255, 31, 31, 33);
           colorBMode = Colors.white;
           colorSpMode = const Color(0xfffbde1e5);
           colorBSpMode = colorWMode;
-          iconMOde = const Icon(Icons.light_mode_outlined);
+          iconMOde = const Icon(Icons.light_mode_outlined, color: Colors.white);
         });
       } else {
         await (prefs.setBool('isDark', true));
         setState(() {
-          colorBMode = Colors.black;
+          colorBMode = Color.fromARGB(255, 31, 31, 33);
           colorWMode = Colors.white;
           colorSpMode = kPrimaryColor;
           colorBSpMode = const Color(0xfffbde1e5);
-          iconMOde = const Icon(Icons.dark_mode_outlined);
+          iconMOde = const Icon(Icons.dark_mode_outlined, color: Colors.white);
         });
       }
       setState(() {});
@@ -164,7 +219,27 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Scaffold(
       backgroundColor: colorWMode,
       appBar: AppBar(backgroundColor: kPrimaryColor, actions: [
+        IconButton(
+            icon: const Icon(Icons.search_rounded, color: Colors.white),
+            onPressed: () {
+              setState(() {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (BuildContext context) => const SearchPage()));
+              });
+            }),
         const Spacer(),
+        IconButton(
+            icon: iconNotificationOn,
+            onPressed: () {
+              setState(() {
+                toggleNotification();
+              });
+            }),
+        const SizedBox(
+          width: 10,
+        ),
         IconButton(
             icon: iconMOde,
             onPressed: () {
@@ -224,21 +299,23 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           children: [
                             GestureDetector(
                               onTap: () async {
-                                setState(() {});
                                 SharedPreferences prefs =
                                     await SharedPreferences.getInstance();
                                 Kindex = (prefs.getInt('index') ?? 1);
                                 Ki = (prefs.getInt('i') ?? 1);
                                 setState(() {
+                                  JumpToAyah.inti();
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute<void>(
                                       builder: (BuildContext context) =>
                                           SurahPage(
-                                        surah: surahList[Kindex - 1],
-                                        ayat: surahList,
-                                        pages: surahList[Ki].pageNo[0],
-                                      ),
+                                              surah: surahList[Kindex - 1],
+                                              ayat: surahList,
+                                              pages: surahList[Kindex - 1]
+                                                  .pageNo[0],
+                                              check: surahList[Kindex - 1].id ==
+                                                  JumpToAyah.currentIndex),
                                     ),
                                   );
                                 });
