@@ -178,7 +178,8 @@ class _SurahPageState extends State<SurahPage> {
                             '$i',
                             style: const TextStyle(color: Colors.white),
                             textAlign: TextAlign.center,
-                            textScaleFactor: i.toString().length <= 2 ? 1 : .8,
+                            textScaler: TextScaler.linear(
+                                i.toString().length <= 2 ? 1 : .8),
                           ),
                         ))
                   }

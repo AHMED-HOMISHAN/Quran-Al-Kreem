@@ -5,16 +5,16 @@ import 'package:islamic/constant.dart';
 import 'package:islamic/screens/azkardetials.dart';
 
 // ignore: camel_case_types
-class azkarList extends StatefulWidget {
+class AzkarList extends StatefulWidget {
   final int id;
-  const azkarList({super.key, required this.id});
+  const AzkarList({super.key, required this.id});
 
   @override
-  State<azkarList> createState() => _azkarListState();
+  State<AzkarList> createState() => _AzkarListState();
 }
 
 // ignore: camel_case_types
-class _azkarListState extends State<azkarList> {
+class _AzkarListState extends State<AzkarList> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(

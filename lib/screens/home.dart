@@ -11,7 +11,7 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:islamic/constant.dart';
 import 'package:islamic/models/surah.dart';
 import 'package:intl/intl.dart' as intl;
-import 'package:islamic/screens/azkarList.dart';
+import 'package:islamic/screens/azkar_list.dart';
 import 'package:islamic/screens/quran.dart';
 import 'package:islamic/screens/reading_page.dart';
 import 'package:islamic/services/notifications_services.dart';
@@ -412,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         context,
                         MaterialPageRoute<void>(
                             builder: (BuildContext context) =>
-                                const azkarList(id: 2)));
+                                const AzkarList(id: 2)));
                   },
                   child: Container(
                       width: 170,
@@ -445,7 +445,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           context,
                           MaterialPageRoute<void>(
                               builder: (BuildContext context) =>
-                                  const azkarList(id: 1)));
+                                  const AzkarList(id: 1)));
                     },
                     child: Container(
                         width: 170,

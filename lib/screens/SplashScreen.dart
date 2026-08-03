@@ -2,6 +2,8 @@
 
 import 'dart:async';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:islamic/constant.dart';
@@ -16,6 +18,8 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  Timer? _navigationTimer;
+
   @override
   void initState() {
     super.initState();
@@ -24,7 +28,18 @@ class _SplashScreenState extends State<SplashScreen> {
       _check();
     });
     _navigatetohome();
+  }
 
+  @override
+  void dispose() {
+    _navigationTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void dispose() {
+    _navigationTimer?.cancel();
+    super.dispose();
   }
 
   _check() async {
@@ -38,10 +53,7 @@ class _SplashScreenState extends State<SplashScreen> {
         colorWMode = Colors.white;
         colorSpMode = kPrimaryColor;
         colorBSpMode = const Color(0xfffbde1e5);
-        iconMOde = const Icon(
-          Icons.dark_mode_outlined,
-          color: Colors.white,
-        );
+        iconMOde = const Icon(Icons.dark_mode_outlined, color: Colors.white);
       });
     } else {
       setState(() {
@@ -49,19 +61,22 @@ class _SplashScreenState extends State<SplashScreen> {
         colorBMode = Colors.white;
         colorSpMode = const Color(0xfffbde1e5);
         colorBSpMode = colorWMode;
-        iconMOde = const Icon(
-          Icons.light_mode_outlined,
-          color: Colors.white,
-        );
+        iconMOde = const Icon(Icons.light_mode_outlined, color: Colors.white);
       });
     }
     setState(() {});
   }
 
-  _navigatetohome() async {
-    await Future.delayed(const Duration(milliseconds: 2000), () {});
-    Navigator.pushReplacement(
-        context, MaterialPageRoute(builder: (context) => const HomeScreen()));
+  void _navigatetohome() {
+    _navigationTimer = Timer(const Duration(milliseconds: 2000), () {
+      if (!mounted) {
+        return;
+      }
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+      );
+    });
   }
 
   @override
@@ -73,13 +88,8 @@ class _SplashScreenState extends State<SplashScreen> {
             Expanded(child: _getlogo()),
             const SizedBox(height: 20, width: 20),
             const SizedBox(height: 20, width: 20),
-            Text('By AHMED SAMEER',
-                style: TextStyle(
-                  color: colorWMode,
-                )),
-             SizedBox(
-              height: MediaQuery.of(context).padding.bottom + 20,
-            )
+            Text('By AHMED SAMEER', style: TextStyle(color: colorSpMode)),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -91,8 +101,6 @@ class _SplashScreenState extends State<SplashScreen> {
 Widget _getlogo() {
   return Column(
     mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      SvgPicture.asset('assets/svgs/splash.svg'),
-    ],
+    children: [SvgPicture.asset('assets/svgs/splash.svg')],
   );
 }
