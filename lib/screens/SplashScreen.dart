@@ -2,8 +2,6 @@
 
 import 'dart:async';
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:islamic/constant.dart';
@@ -36,11 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
     super.dispose();
   }
 
-  @override
-  void dispose() {
-    _navigationTimer?.cancel();
-    super.dispose();
-  }
+
 
   _check() async {
     setState(() {});
