@@ -1,7 +1,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Reminders for prayer times and azkar. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lets flutter_local_notifications' boot receiver restore scheduled
+         reminders after a restart; without it every pending prayer and dhikr
+         alert is silently dropped on reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Prayer alerts must land at the minute the prayer starts. Inexact
+         alarms are batched by the OS and were observed drifting by many
+         minutes, which makes a prayer reminder worthless. USE_EXACT_ALARM is
+         the permission Google Play designates for apps whose core function is
+         time-critical alerting; it is granted at install with no prompt. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- No INTERNET: fonts, Qur'an text, tafsir and prayer calculation are all
+         bundled, so the app never reaches the network. -->
+
    <application
-        android:label="اّيات القراّن الكريم"
+        android:label="آيات القرآن الكريم"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -30,5 +46,25 @@
     <meta-data
       android:name="flutterEmbedding"
       android:value="2" />
+
+    <!-- flutter_local_notifications declares only permissions in its own
+         manifest; these two receivers must be declared by the app. Without
+         the first, a scheduled alarm fires and nothing is ever displayed —
+         which is exactly what was happening. Without the second, schedules
+         are not restored after a reboot or an app update. -->
+    <receiver
+        android:exported="false"
+        android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+    <receiver
+        android:exported="false"
+        android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+        <intent-filter>
+            <action android:name="android.intent.action.BOOT_COMPLETED" />
+            <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+        </intent-filter>
+    </receiver>
+
   </application>
 </manifest>

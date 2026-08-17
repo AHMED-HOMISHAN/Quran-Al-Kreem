@@ -68,7 +68,8 @@ android {
         versionName flutterVersionName
         multiDexEnabled true
            ndk {
-            abiFilters 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
+            // 32-bit x86 is dead on Play; x86_64 stays for ChromeOS.
+            abiFilters 'x86_64', 'armeabi-v7a', 'arm64-v8a'
         }
           manifestPlaceholders += [
             'appAuthRedirectScheme': 'AH'
@@ -86,11 +87,13 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
+            // Without these, R8 strips the notification plugin's receivers and
+            // Gson models, and scheduled reminders die silently in release.
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                          'proguard-rules.pro'
         }
     }
 
@@ -105,6 +108,7 @@ flutter {
 dependencies {
     implementation "androidx.core:core-ktx:1.14.0-alpha01"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+    // flutter_local_notifications requires 2.1.4+ for its use of java.time.
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation 'androidx.multidex:multidex:2.0.1'
 }

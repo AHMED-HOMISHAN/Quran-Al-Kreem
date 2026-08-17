@@ -1,2 +1,10 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+
+// The awesome_notifications pod pulls BUILD_LIBRARY_FOR_DISTRIBUTION=YES into
+// Pods-Runner, which makes Swift emit module interfaces. Xcode refuses to
+// combine those with the Objective-C bridging header Flutter generates for the
+// Swift AppDelegate, so the app target opts back out. These assignments come
+// after the #include above, so they win.
+BUILD_LIBRARY_FOR_DISTRIBUTION = NO
+SWIFT_ENABLE_EXPLICIT_MODULES = NO

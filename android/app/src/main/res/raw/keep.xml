@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The notification icon is only ever named as a string ("res_app_icon") when
+  the notification plugin is initialised, so the resource shrinker cannot see
+  the reference and strips it from release builds. That made every release
+  build fail to initialise notifications.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/res_app_icon" />

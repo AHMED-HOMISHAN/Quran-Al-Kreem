@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.6+6
+version: 2.0.0+7
 
 environment:
   sdk: '>=3.11.0 <4.0.0'
@@ -34,19 +34,24 @@ dependencies:
     sdk: flutter
   
   quran: ^1.2.0
-  backdrop: ^0.7.2
-  google_fonts: ^8.2.1
   hijri: ^3.0.0
   flutter_svg: ^2.2.0
   shared_preferences: ^2.0.17
   intl: ^0.20.2
-  awesome_notifications: ^0.12.1
-  fluttertoast: ^8.2.8
 
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.2
+  provider: ^6.1.5+1
+  adhan: ^2.0.0+1
+  sensors_plus: ^7.1.0
+  share_plus: ^13.3.0
+  scrollable_positioned_list: ^0.3.8
+  wakelock_plus: ^1.7.0
+  flutter_local_notifications: ^22.3.0
+  timezone: ^0.11.1
+  flutter_timezone: ^5.1.0
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +65,8 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
   flutter_native_splash: ^2.4.4
+  integration_test:
+    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -72,10 +79,17 @@ flutter_icons:
   adaptive_icon_foreground: "assets/launcher/foreground.png"
 
 flutter_native_splash:
-  color: "#016062"
+  # Matches AppColors.heroBottom so the OS splash hands over to the in-app
+  # splash without a colour jump.
+  color: "#054A43"
+  color_dark: "#061F1C"
   image: assets/launcher/main.png
   android: true
   ios: true
+  android_12:
+    color: "#054A43"
+    color_dark: "#061F1C"
+    image: assets/launcher/main.png
 
 # The following section is specific to Flutter packages.
 flutter:
@@ -87,10 +101,13 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/surah.json
+    # surah.json is no longer bundled: surah metadata now comes from the
+    # `quran` package, so the text and the index can never disagree.
     - assets/azkar.json
     - assets/tafseer.json
-    - assets/fonts/
+    # assets/fonts/ is intentionally not listed: the files below are bundled
+    # through the `fonts:` section, and listing the directory here shipped a
+    # second copy of every face.
     - assets/svgs/
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
@@ -106,10 +123,29 @@ flutter:
   # "family" key with the font family name, and a "fonts" key with a
   # list giving the asset and other descriptors for the font. For
   # example:
+  # All three type families ship with the app. They used to be fetched from
+  # Google Fonts at runtime, which needed the INTERNET permission and left the
+  # app rendering in a fallback face until the download finished.
   fonts:
     - family: UthmanTaha
       fonts:
         - asset: assets/fonts/KFGQPC-UthmanTahaNaskh.ttf
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Tajawal-ExtraBold.ttf
+          weight: 800
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
