@@ -44,3 +44,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# JVM heap dumps — a 589 MB one was committed here before and had to be
+# scrubbed from history to get past GitHub's 100 MB file limit.
+*.hprof
